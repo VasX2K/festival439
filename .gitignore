@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.runtime/
+db.sqlite3
+media/
+wheelhouse/
+.local-secret
