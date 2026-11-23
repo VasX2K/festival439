@@ -46,7 +46,8 @@ def index(request):
 
 
 def detail(request, pk):
-    return render(request, 'program/detail.html', {'object': get_object_or_404(TimeSlot.objects.with_details(), pk=pk)})
+    slot = get_object_or_404(TimeSlot.objects.with_details(), pk=pk)
+    return render(request, 'program/detail.html', {'object': slot})
 
 
 def export_csv(request):
@@ -70,7 +71,7 @@ def edit(request, pk=None):
     event_id = request.GET.get('event', '')
     if event_id.isdigit() and Event.objects.filter(pk=event_id).exists():
         initial['event'] = event_id
-    form = TimeSlotForm(request.POST or None, instance=instance, initial=initial)
+    form = TimeSlotForm(request.POST if request.method == 'POST' else None, instance=instance, initial=initial)
     if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():
@@ -85,8 +86,8 @@ def edit(request, pk=None):
             form.add_error(None, '; '.join(exc.messages))
         except (IntegrityError, OperationalError):
             form.add_error(None, 'Не удалось сохранить интервал. Обновите данные и повторите попытку.')
-    return render(request, 'form.html', {'form': form, 'title': 'Изменить интервал' if pk else 'Добавить в программу',
-                                        'back_url': '/program/'})
+    context = {'form': form, 'title': 'Изменить интервал' if pk else 'Добавить в программу', 'back_url': '/program/'}
+    return render(request, 'form.html', context)
 
 
 @staff_required

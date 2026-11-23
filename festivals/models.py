@@ -16,7 +16,7 @@ class Festival(models.Model):
         verbose_name_plural = 'Фестивали'
         ordering = ['start_date', 'id']
         constraints = [models.CheckConstraint(condition=models.Q(end_date__gte=models.F('start_date')),
-                                               name='festival_valid_dates')]
+                                              name='festival_valid_dates')]
 
     def clean(self):
         if self.start_date and self.end_date and self.end_date < self.start_date:

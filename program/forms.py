@@ -15,8 +15,8 @@ class ProgramFilterForm(forms.Form):
     date = forms.DateField(label='Дата', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
     status = forms.ChoiceField(label='Статус', choices=[('', 'Все статусы')] + TimeSlot.Status.choices,
                                required=False)
-    sort = forms.ChoiceField(label='Порядок', choices=[('start', 'Сначала ранние'), ('-start', 'Сначала поздние'),
-                                                     ('event__title', 'По названию')], required=False)
+    sort = forms.ChoiceField(label='Порядок', required=False, choices=[
+        ('start', 'Сначала ранние'), ('-start', 'Сначала поздние'), ('event__title', 'По названию')])
 
 
 class TimeSlotForm(forms.ModelForm):

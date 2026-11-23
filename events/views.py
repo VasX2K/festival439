@@ -15,7 +15,6 @@ def detail(request, pk):
     return render(request, 'events/detail.html', {'object': obj})
 
 
-
 @staff_required
 def edit(request, pk=None):
     instance = get_object_or_404(Event, pk=pk) if pk else None
@@ -24,5 +23,5 @@ def edit(request, pk=None):
         obj = form.save()
         messages.success(request, 'Данные сохранены.')
         return redirect(obj)
-    return render(request, 'form.html', {'form': form, 'title': 'Мероприятие',
-                                        'back_url': '/events/'})
+    context = {'form': form, 'title': 'Мероприятие', 'back_url': '/events/'}
+    return render(request, 'form.html', context)

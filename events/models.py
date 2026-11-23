@@ -29,8 +29,8 @@ class Event(models.Model):
             if self.slots.filter(status='ACTIVE', venue__capacity__lt=self.expected_guests).exists():
                 raise ValidationError({'expected_guests': 'Вместимость назначенной площадки меньше числа гостей.'})
             if self.festival_id and self.slots.filter(status='ACTIVE').filter(
-                models.Q(start__date__lt=self.festival.start_date) |
-                models.Q(end__date__gt=self.festival.end_date)).exists():
+                    models.Q(start__date__lt=self.festival.start_date) |
+                    models.Q(end__date__gt=self.festival.end_date)).exists():
                 raise ValidationError({'festival': 'Назначенные интервалы вне дат этого фестиваля.'})
 
     def __str__(self):
