@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<p class="eyebrow">ПРОГРАММА ФЕСТИВАЛЯ</p><h1>{{ title }}</h1>
+<div class="grid">{% for row in rows %}<article class="card"><span class="muted">№ {{ row.id }}</span>
+<h2>{% firstof row.title row.name 'Интервал программы' %}</h2><p>{{ row.description|default:'Интервал программы'|truncatechars:140 }}</p>
+{% include 'includes/legacy_status.html' %}</article>{% empty %}<p>Пока нет записей.</p>{% endfor %}</div>
+{% endblock %}

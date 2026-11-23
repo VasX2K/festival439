@@ -1,0 +1,17 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Программа фестиваля{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'style.css' %}"><link rel="icon" href="{% static 'logo.svg' %}">
+<script src="{% static 'main.js' %}" defer></script></head>
+<body><aside class="sidebar"><a class="brand" href="/"><img src="{% static 'logo.svg' %}" alt=""><span>фест<span class="brand-dot">.</span><small>Программа событий</small></span></a>
+<p class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</p><nav>
+<a href="/" class="{% if request.path == '/' %}active{% endif %}">◈ &nbsp; Обзор</a>
+<a href="/program/" class="{% if '/program/' in request.path %}active{% endif %}">▤ &nbsp; Программа</a>
+<a href="/events/" class="{% if '/events/' in request.path %}active{% endif %}">♫ &nbsp; Мероприятия</a>
+<a href="/venues/" class="{% if '/venues/' in request.path %}active{% endif %}">⌂ &nbsp; Площадки</a>
+<a href="/festivals/" class="{% if '/festivals/' in request.path %}active{% endif %}">◇ &nbsp; Фестивали</a>
+<a href="/statistics/" class="{% if '/statistics/' in request.path %}active{% endif %}">▥ &nbsp; Статистика</a>
+</nav><div class="sidebar-bottom"><a href="/about/">О проекте · вариант 439</a><div class="avatar">ВБ</div><b>Василий Бочин</b><small>ЭФБО-11-24</small></div></aside>
+<div class="workspace"><header><span>Организация фестивалей <span class="muted">/ Программа</span></span><div class="header-right"><span class="local-badge">● Локальный проект</span>{% if user.is_authenticated %}<a href="/admin/">Администрирование</a><form method="post" action="/accounts/logout/">{% csrf_token %}<button class="text-button">Выйти</button></form>{% else %}<a href="/accounts/login/">Войти</a>{% endif %}</div></header>
+<main>{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer>Сервис формирования программы фестиваля <span>© <span id="year">2026</span> · Учебный проект</span></footer></div></body></html>
