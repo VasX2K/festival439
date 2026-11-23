@@ -1,12 +1,11 @@
 """ПР6. Представления и шаблоны, JSON-хранилище."""
-from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
-from stages.storage import load_json
+from db.database import rows
 
 
 def load_rows(entity):
-    return load_json(settings.BASE_DIR / 'data' / f'{entity}.json')
+    return rows(entity)
 
 
 def page(request, entity='events', pk=None):
