@@ -9,6 +9,6 @@ class Command(BaseCommand):
         user, created = get_user_model().objects.get_or_create(
             username='student', defaults={'is_staff': True, 'is_superuser': True, 'first_name': 'Василий'})
         if created:
-            user.set_password('Festival439!2026')
+            user.set_password('1234')
             user.save()
         self.stdout.write('Демо-пользователь student готов')
