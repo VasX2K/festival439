@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "event_id": 1,
+    "venue_id": 1,
+    "start": "2026-12-05T12:00:00",
+    "end": "2026-12-05T13:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 2,
+    "event_id": 2,
+    "venue_id": 2,
+    "start": "2026-12-05T12:00:00",
+    "end": "2026-12-05T13:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 3,
+    "event_id": 3,
+    "venue_id": 3,
+    "start": "2026-12-05T13:00:00",
+    "end": "2026-12-05T14:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 4,
+    "event_id": 4,
+    "venue_id": 1,
+    "start": "2026-12-05T14:00:00",
+    "end": "2026-12-05T15:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 5,
+    "event_id": 5,
+    "venue_id": 2,
+    "start": "2026-12-05T14:00:00",
+    "end": "2026-12-05T15:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 6,
+    "event_id": 6,
+    "venue_id": 3,
+    "start": "2026-12-05T15:00:00",
+    "end": "2026-12-05T16:00:00",
+    "status": "CANCELLED"
+  },
+  {
+    "id": 7,
+    "event_id": 7,
+    "venue_id": 1,
+    "start": "2026-12-05T18:00:00",
+    "end": "2026-12-05T19:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 8,
+    "event_id": 8,
+    "venue_id": 2,
+    "start": "2026-12-06T12:00:00",
+    "end": "2026-12-06T13:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 9,
+    "event_id": 9,
+    "venue_id": 3,
+    "start": "2026-12-06T12:00:00",
+    "end": "2026-12-06T13:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 10,
+    "event_id": 10,
+    "venue_id": 2,
+    "start": "2026-12-06T14:00:00",
+    "end": "2026-12-06T15:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 11,
+    "event_id": 11,
+    "venue_id": 1,
+    "start": "2026-12-06T18:00:00",
+    "end": "2026-12-06T19:00:00",
+    "status": "ACTIVE"
+  },
+  {
+    "id": 12,
+    "event_id": 12,
+    "venue_id": 1,
+    "start": "2027-01-16T17:00:00",
+    "end": "2027-01-16T18:00:00",
+    "status": "ACTIVE"
+  }
+]
