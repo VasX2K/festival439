@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="panel login"><p class="eyebrow">ДОСТУП ОРГАНИЗАТОРА</p><h1>Войти в сервис</h1><p class="muted">Для управления мероприятиями и программой.</p><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Войти</button></form></div>{% endblock %}

@@ -1,0 +1,5 @@
+<div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>ВРЕМЯ</th><th>МЕРОПРИЯТИЕ</th><th>ПЛОЩАДКА</th><th>СТАТУС</th><th></th></tr></thead><tbody>
+{% for slot in slots %}<tr><td><span class="time">{{ slot.start|date:'H:i' }} — {{ slot.end|date:'H:i' }}</span><br><small>{{ slot.start|date:'d E Y' }}</small></td>
+<td><strong><a href="{{ slot.get_absolute_url }}">{{ slot.event.title }}</a></strong><small>{{ slot.event.festival.name }} · {{ slot.event.get_kind_display }}</small></td>
+<td>{{ slot.venue.name }}<br><small>{{ slot.venue.capacity }} мест</small></td><td>{% include 'includes/status.html' %}</td><td><a href="{{ slot.get_absolute_url }}" aria-label="Открыть {{ slot.event.title }}">↗</a></td></tr>
+{% empty %}<tr><td colspan="5" class="empty">Мероприятия не найдены. Измените фильтры или добавьте новый интервал.</td></tr>{% endfor %}</tbody></table></div></div>

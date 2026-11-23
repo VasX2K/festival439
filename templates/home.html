@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Обзор · фест.{% endblock %}{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ВСЁ ГОТОВО ДЛЯ БОЛЬШОГО СОБЫТИЯ</p><h1>Программа начинается здесь</h1><p class="subtitle">Мероприятия, площадки и время — в одном пространстве.</p></div>{% url 'program:create'  as optional_target %}{% if optional_target %}<a class="button" href="{{ optional_target }}">＋ Добавить в программу</a>{% endif %}</div>
+<section class="hero"><div><p class="eyebrow">БЛИЖАЙШИЙ ФЕСТИВАЛЬ · 5–6 ДЕКАБРЯ 2026</p><h2>Ритм города</h2><p>Два дня музыки, искусства и новых идей.<br>Соберите программу, которую запомнят.</p></div><div class="hero-art" aria-hidden="true">♫ ◇ ✳</div></section>
+<div class="stats"><div class="stat"><span class="stat-icon">◇</span><span class="stat-label">Фестивали</span><span class="number">{{ festival_count }}</span><small>В едином каталоге</small></div>
+<div class="stat"><span class="stat-icon">♫</span><span class="stat-label">Мероприятия</span><span class="number">{{ event_count }}</span><small>Музыка, встречи и искусство</small></div>
+<div class="stat"><span class="stat-icon">⌂</span><span class="stat-label">Площадки</span><span class="number">{{ venue_count }}</span><small>Для каждого формата</small></div>
+<div class="stat"><span class="stat-icon">◷</span><span class="stat-label">В программе</span><span class="number">{{ active_count }}</span><small>Запланировано без пересечений</small></div></div>
+<div class="section-heading"><h2>Ближайшие мероприятия</h2><a href="{% url 'program:list' %}">Вся программа →</a></div>{% include 'includes/slot_table.html' with slots=next_slots %}
+<div class="section-heading"><h2>Ваши фестивали</h2><a href="{% url 'festivals:list' %}">Открыть каталог →</a></div><div class="grid two">{% for object in festivals %}{% include 'festivals/card.html' %}{% endfor %}</div>
+{% endblock %}

@@ -1,10 +1,16 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
-from core.legacy import page
+from django.urls import path, include
+from core import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls), path('', page, name='home'),
-    path('events/', page, name='events'),
-    path('events/<int:pk>/', page, name='event'),
-    path('venues/', page, {'entity': 'venues'}, name='venues'),
+    path('', views.home, name='home'), path('about/', views.about, name='about'),
+    path('statistics/', views.statistics, name='statistics'),
+    path('festivals/', include('festivals.urls')), path('venues/', include('venues.urls')),
+    path('events/', include('events.urls')), path('program/', include('program.urls')),
+    path('accounts/', include('django.contrib.auth.urls')), path('admin/', admin.site.urls),
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+handler404 = 'core.views.not_found'
