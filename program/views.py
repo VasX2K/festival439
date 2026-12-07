@@ -45,6 +45,7 @@ class ProgramListView(DataMixin, ListView):
     template_name = 'program/list.html'
     context_object_name = 'slots'
     title_page = 'Программа фестиваля'
+    paginate_by = 6  # ПР13, вопрос 3: временно изменить на 2.
     ordering = ('start', 'pk')
     allow_empty = True
     extra_context = {'page_description': 'Расписание событий с учётом площадок и времени.'}

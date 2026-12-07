@@ -61,6 +61,8 @@ class CBVTests(TestCase):
         self.assertEqual(len(response.context['page_obj']), 2)
         self.assertIn('sort=-start', response.context['page_query'])
         self.assertNotIn('page=', response.context['page_query'])
+        # querystring должен сохранить фильтр и сортировку в реальной ссылке назад.
+        self.assertContains(response, '?q=%D0%9B%D0%B5%D0%BA%D1%86%D0%B8%D1%8F&amp;sort=-start&amp;page=1')
         with patch.object(ProgramListView, 'paginate_by', 3):
             response = self.client.get('/program/?q=Лекция')
         self.assertEqual(len(response.context['page_obj']), 3)

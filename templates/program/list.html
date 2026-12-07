@@ -2,4 +2,16 @@
 <div class="panel"><form method="get" class="filters">{{ filter_form.as_p }}<div class="filter-buttons"><button>Применить</button><a href="{% url 'program:list' %}">Сбросить</a></div></form></div>
 <p class="subtitle">Активных интервалов во всей программе: {{ active_count }}</p>
 <div class="section-heading"><h2>Найдено: {{ total_slots }}</h2>{% url 'program:available'  as optional_target %}{% if optional_target %}<a href="{{ optional_target }}">Свободные площадки →</a>{% endif %}</div>{% include 'includes/slot_table.html' with slots=page_obj %}
-{% if is_paginated %}<div class="pagination">{% if page_obj.has_previous %}<a href="?{{ page_query }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}<span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?{{ page_query }}&page={{ page_obj.next_page_number }}">Далее →</a>{% endif %}</div>{% endif %}{% endblock %}
+{# ПР13, вопрос 4: querystring сохраняет фильтры из request.GET и меняет только page. #}
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="{% querystring page=page_obj.previous_page_number %}">← Назад</a>
+    {% endif %}
+    <span>{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="{% querystring page=page_obj.next_page_number %}">Далее →</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
