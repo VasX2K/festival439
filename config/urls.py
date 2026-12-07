@@ -5,7 +5,8 @@ from django.urls import path, include
 from core import views
 
 urlpatterns = [
-    path('', views.home, name='home'), path('about/', views.about, name='about'),
+    path('', views.HomePageView.as_view(), name='home'),
+    path('about/', views.AboutPageView.as_view(), name='about'),
     path('statistics/', views.statistics, name='statistics'),
     path('festivals/', include('festivals.urls')), path('venues/', include('venues.urls')),
     path('events/', include('events.urls')), path('program/', include('program.urls')),

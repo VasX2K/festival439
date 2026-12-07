@@ -11,7 +11,8 @@ class TimeSlotInline(admin.TabularInline):
 
 @admin.register(TimeSlot)
 class TimeSlotAdmin(admin.ModelAdmin):
-    list_display = ['event', 'venue', 'start', 'end', 'status']
+    list_display = ['event', 'venue', 'start', 'end', 'status', 'created_by']
+    readonly_fields = ['created_by']
     list_filter = ['status', 'venue', 'event__festival', 'start']
     search_fields = ['event__title', 'venue__name', 'event__festival__name']
     list_select_related = ['event__festival', 'venue']

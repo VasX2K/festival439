@@ -4,15 +4,22 @@ from django.shortcuts import redirect
 from core.permissions import staff_required
 from .forms import VenueForm
 from .models import Venue
+from django.views.generic import DetailView
+from core.mixins import DataMixin
 
 
 def index(request):
     return render(request, 'venues/list.html', {'objects': Venue.objects.all()})
 
 
-def detail(request, slug):
-    obj = get_object_or_404(Venue, slug=slug)
-    return render(request, 'venues/detail.html', {'object': obj})
+class VenueDetailView(DataMixin, DetailView):
+    model = Venue
+    template_name = 'venues/detail.html'
+    title_page = 'Площадка'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return self.get_mixin_context(context, title=f'{self.object.name} — площадка')
 
 
 @staff_required

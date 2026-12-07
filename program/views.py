@@ -4,11 +4,12 @@ from django.core.exceptions import ValidationError
 from django.db import transaction, IntegrityError, OperationalError
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
+from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from core.mixins import DataMixin, StaffRequiredMixin
 from core.permissions import staff_required
 from events.models import Event
 from venues.models import Venue
 from .forms import ProgramFilterForm, TimeSlotForm, AvailabilityForm
-from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
@@ -16,8 +17,11 @@ from django.utils import timezone
 from .models import TimeSlot
 
 
-def filtered(request):
-    form = ProgramFilterForm(request.GET)
+def filtered(request, default_ordering=('start', 'pk')):
+    params = request.GET.copy()
+    if 'status' not in params:
+        params['status'] = TimeSlot.Status.ACTIVE
+    form = ProgramFilterForm(params)
     slots = TimeSlot.objects.with_details()
     if not form.is_valid():
         return slots.none(), form
@@ -32,26 +36,52 @@ def filtered(request):
         slots = slots.filter(start__date=data['date'])
     if data.get('status'):
         slots = slots.filter(status=data['status'])
-    return slots.order_by(data.get('sort') or 'start', 'pk'), form
+    ordering = (data['sort'], 'pk') if data.get('sort') else default_ordering
+    return slots.order_by(*ordering), form
 
 
-def index(request):
-    slots, form = filtered(request)
-    query = request.GET.copy()
-    query.pop('page', None)
-    return render(request, 'program/list.html', {
-        'filter_form': form, 'page_obj': Paginator(slots, 6).get_page(request.GET.get('page')),
-        'page_query': query.urlencode(), 'export_query': query.urlencode(),
-    })
+class ProgramListView(DataMixin, ListView):
+    model = TimeSlot
+    template_name = 'program/list.html'
+    context_object_name = 'slots'
+    title_page = 'Программа фестиваля'
+    ordering = ('start', 'pk')
+    allow_empty = True
+    extra_context = {'page_description': 'Расписание событий с учётом площадок и времени.'}
+
+    def get_queryset(self):
+        slots, self.filter_form = filtered(self.request, default_ordering=self.ordering)
+        return slots
+
+    def paginate_queryset(self, queryset, page_size):
+        # Как и в прежнем FBV: неверный номер не ломает страницу.
+        paginator = self.get_paginator(queryset, page_size, allow_empty_first_page=self.allow_empty)
+        number = self.request.GET.get(self.page_kwarg, 1)
+        page = paginator.get_page(paginator.num_pages if number == 'last' else number)
+        return paginator, page, page.object_list, page.has_other_pages()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        query = self.request.GET.copy()
+        query.pop(self.page_kwarg, None)
+        context.update(filter_form=self.filter_form, page_query=query.urlencode(),
+                       export_query=query.urlencode(),
+                       total_slots=context['paginator'].count,
+                       active_count=TimeSlot.objects.active().count())
+        return context
 
 
-def detail(request, pk):
-    # ПР9: event и venue загружаются вместе с интервалом через JOIN.
-    # Добавили event__festival: название фестиваля тоже нужно шаблону.
-    # Только event, venue -> 2 запроса; с event__festival -> 1 запрос.
-    slots = TimeSlot.objects.select_related('event', 'venue')
-    slot = get_object_or_404(slots, pk=pk)
-    return render(request, 'program/detail.html', {'object': slot})
+class TimeSlotDetailView(DataMixin, DetailView):
+    model = TimeSlot
+    template_name = 'program/detail.html'
+    title_page = 'Интервал программы'
+
+    def get_queryset(self):
+        return TimeSlot.objects.select_related('event', 'venue', 'event__festival', 'created_by')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return self.get_mixin_context(context, title=f'{self.object.event.title} — программа')
 
 
 def export_csv(request):
@@ -68,30 +98,50 @@ def export_csv(request):
     return response
 
 
-@staff_required
-def edit(request, pk=None):
-    instance = get_object_or_404(TimeSlot, pk=pk) if pk else None
-    initial = {}
-    event_id = request.GET.get('event', '')
-    if event_id.isdigit() and Event.objects.filter(pk=event_id).exists():
-        initial['event'] = event_id
-    form = TimeSlotForm(request.POST if request.method == 'POST' else None, instance=instance, initial=initial)
-    if request.method == 'POST' and form.is_valid():
+class TimeSlotFormMixin(DataMixin):
+    model = TimeSlot
+    form_class = TimeSlotForm
+    template_name = 'form.html'
+    extra_context = {'back_url': '/program/'}
+
+    def form_valid(self, form):
         try:
             with transaction.atomic():
-                slot = form.save(commit=False)
-                # Блокировка изменения площадки при СУБД, поддерживающей SELECT FOR UPDATE.
-                Venue.objects.select_for_update().get(pk=slot.venue_id)
-                slot.full_clean()
-                slot.save()
-            messages.success(request, 'Интервал программы сохранён.')
-            return redirect(slot)
+                # Повторная модельная валидация нужна и после проверки формы.
+                Venue.objects.select_for_update().get(pk=form.instance.venue_id)
+                form.instance.full_clean()
+                response = super().form_valid(form)
         except ValidationError as exc:
             form.add_error(None, '; '.join(exc.messages))
+            return self.form_invalid(form)
         except (IntegrityError, OperationalError):
             form.add_error(None, 'Не удалось сохранить интервал. Обновите данные и повторите попытку.')
-    context = {'form': form, 'title': 'Изменить интервал' if pk else 'Добавить в программу', 'back_url': '/program/'}
-    return render(request, 'form.html', context)
+            return self.form_invalid(form)
+        messages.success(self.request, 'Интервал программы сохранён.')
+        return response
+
+
+class TimeSlotCreateView(StaffRequiredMixin, TimeSlotFormMixin, CreateView):
+    title_page = 'Добавить в программу'
+
+    def get_initial(self):
+        initial = super().get_initial()
+        event_id = self.request.GET.get('event', '')
+        if event_id.isdigit() and Event.objects.filter(pk=event_id).exists():
+            initial['event'] = event_id
+        return initial
+
+    def form_valid(self, form):
+        # Автор назначается сервером; подменить его через POST нельзя.
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
+
+class TimeSlotUpdateView(StaffRequiredMixin, TimeSlotFormMixin, UpdateView):
+    title_page = 'Изменить интервал'
+
+    def get_queryset(self):
+        return TimeSlot.objects.with_details()
 
 
 @staff_required

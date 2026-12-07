@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F
@@ -14,7 +15,7 @@ class TimeSlotQuerySet(models.QuerySet):
             event_title=F('event__title'),
             venue_name=F('venue__name'),
             festival_name=F('event__festival__name'),
-            capacity_margin=F('venue__capacity') + F('event__expected_guests'),
+            capacity_margin=F('venue__capacity') - F('event__expected_guests'),
         )
 
     def overlapping(self, start, end):
@@ -31,6 +32,9 @@ class TimeSlot(models.Model):
                               on_delete=models.PROTECT, related_name='slots')
     venue = models.ForeignKey('venues.Venue', verbose_name='Площадка',
                               on_delete=models.PROTECT, related_name='slots')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name='Автор записи',
+                                   null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name='created_time_slots', editable=False)
     start = models.DateTimeField('Начало')
     end = models.DateTimeField('Окончание')
     status = models.CharField('Статус', max_length=12, choices=Status.choices, default=Status.ACTIVE)
