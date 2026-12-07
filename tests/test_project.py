@@ -101,6 +101,17 @@ class ProjectTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
+    def test_program_annotation_result_and_display(self):
+        response = self.client.get('/program/')
+        slot = next(s for s in response.context['page_obj'] if s.pk == self.slot.pk)
+        self.assertEqual(slot.venue_name, 'Сцена')
+        self.assertEqual(slot.event_title, 'Концерт')
+        self.assertEqual(slot.festival_name, 'Тест')
+        self.assertEqual(slot.capacity_margin, 20)
+        self.assertContains(response, 'Запас вместимости: 20 мест')
+        row = TimeSlot.objects.with_details().values('venue_name', 'capacity_margin').get(pk=self.slot.pk)
+        self.assertEqual(row, {'venue_name': 'Сцена', 'capacity_margin': 20})
+
     def test_program_filter(self):
         response = self.client.get('/program/', {'q': 'Концерт', 'venue': self.venue.pk})
         self.assertEqual(response.context['page_obj'].paginator.count, 1)

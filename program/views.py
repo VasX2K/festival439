@@ -46,7 +46,11 @@ def index(request):
 
 
 def detail(request, pk):
-    slot = get_object_or_404(TimeSlot.objects.with_details(), pk=pk)
+    # ПР9: event и venue загружаются вместе с интервалом через JOIN.
+    # Добавили event__festival: название фестиваля тоже нужно шаблону.
+    # Только event, venue -> 2 запроса; с event__festival -> 1 запрос.
+    slots = TimeSlot.objects.select_related('event', 'venue')
+    slot = get_object_or_404(slots, pk=pk)
     return render(request, 'program/detail.html', {'object': slot})
 
 

@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import F
 from django.urls import reverse
 from django.utils import timezone
 
@@ -9,7 +10,12 @@ class TimeSlotQuerySet(models.QuerySet):
         return self.filter(status='ACTIVE')
 
     def with_details(self):
-        return self.select_related('event__festival', 'venue')
+        return self.select_related('event__festival', 'venue').annotate(
+            event_title=F('event__title'),
+            venue_name=F('venue__name'),
+            festival_name=F('event__festival__name'),
+            capacity_margin=F('venue__capacity') + F('event__expected_guests'),
+        )
 
     def overlapping(self, start, end):
         return self.active().filter(start__lt=end, end__gt=start)
