@@ -7,7 +7,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         user, created = get_user_model().objects.get_or_create(
-            username='student', defaults={'is_staff': True, 'is_superuser': True, 'first_name': 'Василий'})
+            username='student', defaults={'is_staff': True, 'is_superuser': True, 'name': 'Василий',
+                                          'email': 'student@example.test'})
         if created:
             user.set_password('1234')
             user.save()

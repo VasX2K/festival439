@@ -16,7 +16,8 @@ class ProgramFilterForm(forms.Form):
     status = forms.ChoiceField(label='Статус', choices=[('', 'Все статусы')] + TimeSlot.Status.choices,
                                required=False)
     sort = forms.ChoiceField(label='Порядок', required=False, choices=[
-        ('start', 'Сначала ранние'), ('-start', 'Сначала поздние'), ('event__title', 'По названию')])
+        ('start', 'Сначала ранние'), ('-start', 'Сначала поздние'), ('event__title', 'По названию'),
+        ('venue__name', 'По площадке А–Я'), ('-venue__name', 'По площадке Я–А')])
 
 
 class TimeSlotForm(forms.ModelForm):

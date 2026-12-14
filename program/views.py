@@ -5,8 +5,9 @@ from django.db import transaction, IntegrityError, OperationalError
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
-from core.mixins import DataMixin, StaffRequiredMixin
-from core.permissions import staff_required
+from core.mixins import DataMixin
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from events.models import Event
 from venues.models import Venue
 from .forms import ProgramFilterForm, TimeSlotForm, AvailabilityForm
@@ -22,7 +23,7 @@ def filtered(request, default_ordering=('start', 'pk')):
     if 'status' not in params:
         params['status'] = TimeSlot.Status.ACTIVE
     form = ProgramFilterForm(params)
-    slots = TimeSlot.objects.with_details()
+    slots = TimeSlot.objects.owned_by(request.user).with_details()
     if not form.is_valid():
         return slots.none(), form
     data = form.cleaned_data
@@ -40,12 +41,12 @@ def filtered(request, default_ordering=('start', 'pk')):
     return slots.order_by(*ordering), form
 
 
-class ProgramListView(DataMixin, ListView):
+class ProgramListView(LoginRequiredMixin, DataMixin, ListView):
     model = TimeSlot
     template_name = 'program/list.html'
     context_object_name = 'slots'
     title_page = 'Программа фестиваля'
-    paginate_by = 6
+    paginate_by = 2
     ordering = ('start', 'pk')
     allow_empty = True
     extra_context = {'page_description': 'Расписание событий с учётом площадок и времени.'}
@@ -68,23 +69,24 @@ class ProgramListView(DataMixin, ListView):
         context.update(filter_form=self.filter_form, page_query=query.urlencode(),
                        export_query=query.urlencode(),
                        total_slots=context['paginator'].count,
-                       active_count=TimeSlot.objects.active().count())
+                       active_count=TimeSlot.objects.owned_by(self.request.user).active().count())
         return context
 
 
-class TimeSlotDetailView(DataMixin, DetailView):
+class TimeSlotDetailView(LoginRequiredMixin, DataMixin, DetailView):
     model = TimeSlot
     template_name = 'program/detail.html'
     title_page = 'Интервал программы'
 
     def get_queryset(self):
-        return TimeSlot.objects.select_related('event', 'venue', 'event__festival', 'created_by')
+        return TimeSlot.objects.owned_by(self.request.user).with_details().select_related('created_by')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         return self.get_mixin_context(context, title=f'{self.object.event.title} — программа')
 
 
+@login_required
 def export_csv(request):
     response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
     response['Content-Disposition'] = 'attachment; filename="festival-program.csv"'
@@ -122,7 +124,7 @@ class TimeSlotFormMixin(DataMixin):
         return response
 
 
-class TimeSlotCreateView(StaffRequiredMixin, TimeSlotFormMixin, CreateView):
+class TimeSlotCreateView(LoginRequiredMixin, TimeSlotFormMixin, CreateView):
     title_page = 'Добавить в программу'
 
     def get_initial(self):
@@ -138,17 +140,17 @@ class TimeSlotCreateView(StaffRequiredMixin, TimeSlotFormMixin, CreateView):
         return super().form_valid(form)
 
 
-class TimeSlotUpdateView(StaffRequiredMixin, TimeSlotFormMixin, UpdateView):
+class TimeSlotUpdateView(LoginRequiredMixin, TimeSlotFormMixin, UpdateView):
     title_page = 'Изменить интервал'
 
     def get_queryset(self):
-        return TimeSlot.objects.with_details()
+        return TimeSlot.objects.owned_by(self.request.user).with_details()
 
 
-@staff_required
+@login_required
 @require_POST
 def cancel(request, pk):
-    slot = get_object_or_404(TimeSlot, pk=pk)
+    slot = get_object_or_404(TimeSlot.objects.owned_by(request.user), pk=pk)
     if slot.status == TimeSlot.Status.ACTIVE:
         slot.status = TimeSlot.Status.CANCELLED
         slot.save(update_fields=['status'])

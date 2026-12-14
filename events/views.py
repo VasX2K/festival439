@@ -12,7 +12,9 @@ def index(request):
 
 def detail(request, pk):
     obj = get_object_or_404(Event, pk=pk)
-    return render(request, 'events/detail.html', {'object': obj})
+    return render(request, 'events/detail.html', {
+        'object': obj, 'slots': obj.slots.owned_by(request.user).with_details(),
+    })
 
 
 @staff_required

@@ -11,7 +11,18 @@
 <a href="/venues/" class="{% if '/venues/' in request.path %}active{% endif %}">⌂ &nbsp; Площадки</a>
 <a href="/festivals/" class="{% if '/festivals/' in request.path %}active{% endif %}">◇ &nbsp; Фестивали</a>
 <a href="/statistics/" class="{% if '/statistics/' in request.path %}active{% endif %}">▥ &nbsp; Статистика</a>
-</nav><div class="sidebar-bottom"><a href="/about/">О проекте · вариант 439</a><div class="avatar">ВБ</div><b>Василий Бочин</b><small>ЭФБО-11-24</small></div></aside>
-<div class="workspace"><header><span>Организация фестивалей <span class="muted">/ Программа</span></span><div class="header-right"><span class="local-badge">● Локальный проект</span>{% if user.is_authenticated %}<a href="/admin/">Администрирование</a><form method="post" action="/accounts/logout/">{% csrf_token %}<button class="text-button">Выйти</button></form>{% else %}<a href="/accounts/login/">Войти</a>{% endif %}</div></header>
+</nav><div class="sidebar-bottom"><a href="/about/">О проекте · вариант 439</a></div></aside>
+<div class="workspace"><header><span>Организация фестивалей</span>
+<div class="header-right">
+{% if user.is_authenticated %}
+  {% if is_manager %}<span class="local-badge">Менеджер</span>{% endif %}
+  <a href="{% url 'profile' %}">{{ user }} · Профиль</a>
+  {% if user.is_staff %}<a href="/admin/">Администрирование</a>{% endif %}
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button">Выйти</button></form>
+{% else %}
+  <a href="{% url 'login' %}">Войти</a>
+  <a href="{% url 'register' %}">Регистрация</a>
+{% endif %}
+</div></header>
 <main>{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
 <footer>Сервис формирования программы фестиваля <span>© <span id="year">2026</span> · Учебный проект</span></footer></div></body></html>

@@ -1,1 +1,13 @@
-{% extends 'base.html' %}{% block content %}<div class="panel login"><p class="eyebrow">ДОСТУП ОРГАНИЗАТОРА</p><h1>Войти в сервис</h1><p class="muted">Для управления мероприятиями и программой.</p><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Войти</button></form></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Вход в сервис · Фест{% endblock %}
+{% block content %}
+<section class="panel account-panel">
+<p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+<h1>Вход в сервис</h1>
+<p></p>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<input type="hidden" name="next" value="{{ next }}">
+<button>Войти</button></form>
+<p><a href="{% url 'password_reset' %}">Забыли пароль?</a></p>
+</section>
+{% endblock %}

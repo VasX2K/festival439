@@ -87,6 +87,9 @@ class ProjectTests(TestCase):
         cls.staff = get_user_model().objects.create_user('staff', password='test-password', is_staff=True)
         cls.viewer = get_user_model().objects.create_user('viewer', password='test-password')
 
+        cls.slot.created_by = cls.staff
+        cls.slot.save()
+
     def payload(self, **changes):
         result = {'event': self.other_event.pk, 'venue': self.other_venue.pk,
                   'start': timezone.localtime(self.start).strftime('%Y-%m-%dT%H:%M'),
@@ -95,13 +98,14 @@ class ProjectTests(TestCase):
         return result
 
     def test_public_pages(self):
-        for url in ['/', '/program/', '/events/', '/venues/', '/festivals/', '/statistics/', '/about/',
-                    self.slot.get_absolute_url(), self.event.get_absolute_url(),
+        for url in ['/', '/events/', '/venues/', '/festivals/', '/statistics/', '/about/',
+                    self.event.get_absolute_url(),
                     self.venue.get_absolute_url(), self.festival.get_absolute_url()]:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_program_annotation_result_and_display(self):
+        self.client.force_login(self.staff)
         response = self.client.get('/program/')
         slot = next(s for s in response.context['page_obj'] if s.pk == self.slot.pk)
         self.assertEqual(slot.venue_name, 'Сцена')
@@ -113,18 +117,21 @@ class ProjectTests(TestCase):
         self.assertEqual(row, {'venue_name': 'Сцена', 'capacity_margin': 20})
 
     def test_program_filter(self):
+        self.client.force_login(self.staff)
         response = self.client.get('/program/', {'q': 'Концерт', 'venue': self.venue.pk})
         self.assertEqual(response.context['page_obj'].paginator.count, 1)
 
     def test_invalid_filter_no_crash(self):
+        self.client.force_login(self.staff)
         response = self.client.get('/program/', {'venue': 'bad', 'date': 'bad', 'sort': 'injection'})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.context['filter_form'].is_valid())
         self.assertEqual(response.context['page_obj'].paginator.count, 0)
 
     def test_filter_pagination_preserves_query(self):
+        self.client.force_login(self.staff)
         for i in range(7):
-            TimeSlot.objects.create(event=self.other_event, venue=self.other_venue,
+            TimeSlot.objects.create(created_by=self.staff, event=self.other_event, venue=self.other_venue,
                                     start=self.start + timedelta(minutes=i), end=self.end)
         response = self.client.get('/program/', {'q': 'Лекция', 'page': 2})
         self.assertEqual(response.context['page_obj'].number, 2)
@@ -187,10 +194,10 @@ class ProjectTests(TestCase):
         self.assertEqual(self.client.post('/program/new/', self.payload()).status_code, 302)
         self.assertEqual(TimeSlot.objects.count(), 1)
 
-    def test_regular_user_cannot_modify(self):
+    def test_regular_user_creates_own_slot(self):
         self.client.force_login(self.viewer)
         self.assertEqual(self.client.post('/program/new/', self.payload()).status_code, 302)
-        self.assertEqual(TimeSlot.objects.count(), 1)
+        self.assertEqual(TimeSlot.objects.filter(created_by=self.viewer).count(), 1)
 
     def test_staff_creates(self):
         self.client.force_login(self.staff)
@@ -228,9 +235,11 @@ class ProjectTests(TestCase):
 
     @override_settings(DEBUG=False)
     def test_missing_record_404(self):
+        self.client.force_login(self.staff)
         self.assertEqual(self.client.get('/program/99999/').status_code, 404)
 
     def test_csv_filtered(self):
+        self.client.force_login(self.staff)
         response = self.client.get('/program/export/', {'q': 'Концерт'})
         content = response.content.decode('utf-8-sig')
         self.assertIn('Концерт', content)

@@ -1,8 +1,7 @@
-{% extends 'base.html' %}{% block content %}<div class="page-heading"><div><p class="eyebrow">ВРЕМЯ ДЛЯ ВПЕЧАТЛЕНИЙ</p><h1>{{ title }}</h1><p class="subtitle">{{ page_description }}</p></div><div class="actions"><a class="button secondary" href="{% url 'program:export' %}?{{ export_query }}">↓ CSV</a>{% if user.is_staff %}{% url 'program:create'  as optional_target %}{% if optional_target %}<a class="button" href="{{ optional_target }}">＋ Добавить</a>{% endif %}{% endif %}</div></div>
+{% extends 'base.html' %}{% block content %}<div class="page-heading"><div><p class="eyebrow">ВРЕМЯ ДЛЯ ВПЕЧАТЛЕНИЙ</p><h1>{{ title }}</h1><p class="subtitle">{{ page_description }}</p></div><div class="actions"><a class="button secondary" href="{% url 'program:export' %}?{{ export_query }}">↓ CSV</a>{% if user.is_authenticated %}{% url 'program:create'  as optional_target %}{% if optional_target %}<a class="button" href="{{ optional_target }}">＋ Добавить</a>{% endif %}{% endif %}</div></div>
 <div class="panel"><form method="get" class="filters">{{ filter_form.as_p }}<div class="filter-buttons"><button>Применить</button><a href="{% url 'program:list' %}">Сбросить</a></div></form></div>
-<p class="subtitle">Активных интервалов во всей программе: {{ active_count }}</p>
+<p class="subtitle">Активных интервалов в моей программе: {{ active_count }}</p>
 <div class="section-heading"><h2>Найдено: {{ total_slots }}</h2>{% url 'program:available'  as optional_target %}{% if optional_target %}<a href="{{ optional_target }}">Свободные площадки →</a>{% endif %}</div>{% include 'includes/slot_table.html' with slots=page_obj %}
-{# ПР13, вопрос 4: querystring сохраняет фильтры из request.GET и меняет только page. #}
 {% if is_paginated %}
 <div class="pagination">
     {% if page_obj.has_previous %}

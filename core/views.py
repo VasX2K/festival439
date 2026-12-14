@@ -17,7 +17,7 @@ class HomePageView(DataMixin, TemplateView):
         context.update(
             festival_count=Festival.objects.count(), event_count=Event.objects.count(),
             venue_count=Venue.objects.count(), active_count=TimeSlot.objects.active().count(),
-            next_slots=TimeSlot.objects.active().with_details()[:5],
+            next_slots=TimeSlot.objects.owned_by(self.request.user).active().with_details()[:5],
             festivals=Festival.objects.annotate(total=Count('events'))[:2],
         )
         return context

@@ -10,7 +10,7 @@ urlpatterns = [
     path('statistics/', views.statistics, name='statistics'),
     path('festivals/', include('festivals.urls')), path('venues/', include('venues.urls')),
     path('events/', include('events.urls')), path('program/', include('program.urls')),
-    path('accounts/', include('django.contrib.auth.urls')), path('admin/', admin.site.urls),
+    path('accounts/', include('users.urls')), path('admin/', admin.site.urls),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -8,6 +8,7 @@ from festivals.models import Festival
 from venues.models import Venue
 from events.models import Event
 from program.models import TimeSlot
+from django.contrib.auth import get_user_model
 
 
 class Command(BaseCommand):
@@ -16,10 +17,12 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         import_data()
+        owner = get_user_model().objects.filter(username='student', is_superuser=True).first()
         for model, entity in [(Festival, 'festivals'), (Venue, 'venues'), (Event, 'events'), (TimeSlot, 'slots')]:
             for row in rows(entity):
                 pk = row.pop('id')
                 if model == TimeSlot:
+                    row['created_by'] = owner
                     for field in ('start', 'end'):
                         row[field] = timezone.make_aware(datetime.fromisoformat(row[field]))
                 model.objects.get_or_create(pk=pk, defaults=row)

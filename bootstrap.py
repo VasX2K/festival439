@@ -28,8 +28,9 @@ def main():
         else:
             run('-m', 'pip', '--isolated', 'install', '-r', 'requirements-dev.txt')
     run('manage.py', 'migrate', '--noinput')
-    run('manage.py', 'import_legacy')
     run('manage.py', 'demo_admin')
+    run('manage.py', 'import_legacy')
+    run('manage.py', 'setup_roles')
     run('manage.py', 'check')
     if '--check' in sys.argv:
         run('-m', 'pytest', '-q')

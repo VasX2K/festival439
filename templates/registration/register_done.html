@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Аккаунт создан · Фест{% endblock %}
+{% block content %}
+<section class="panel account-panel">
+<p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+<h1>Аккаунт создан</h1>
+<p>Войдите с новым логином и паролем.</p>
+
+<p><a href="{% url 'login' %}">Войти</a></p>
+</section>
+{% endblock %}

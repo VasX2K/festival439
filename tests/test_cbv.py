@@ -17,6 +17,9 @@ class CBVTests(TestCase):
         from tests.test_project import ProjectTests
         ProjectTests.setUpTestData.__func__(cls)
 
+    def setUp(self):
+        self.client.force_login(self.staff)
+
     def payload(self, **changes):
         from tests.test_project import ProjectTests
         return ProjectTests.payload(self, **changes)
@@ -34,7 +37,7 @@ class CBVTests(TestCase):
         self.assertEqual(response.context['title'], 'Программа фестиваля')
         self.assertEqual(response.context['total_slots'], 1)
         self.assertEqual(response.context['active_count'], 1)
-        self.assertEqual(response.context['paginator'].per_page, DataMixin.paginate_by)
+        self.assertEqual(response.context['paginator'].per_page, ProgramListView.paginate_by)
         self.assertContains(response, '<title>Программа фестиваля — Фест</title>', html=True)
 
     def test_title_override_has_visible_effect(self):
@@ -52,10 +55,11 @@ class CBVTests(TestCase):
 
     def test_pagination_size_last_and_filter_query(self):
         for i in range(8):
-            TimeSlot.objects.create(event=self.other_event, venue=self.other_venue,
+            TimeSlot.objects.create(created_by=self.staff, event=self.other_event, venue=self.other_venue,
                                     start=self.start + timedelta(days=1, minutes=i),
                                     end=self.end + timedelta(days=1, minutes=i))
-        response = self.client.get('/program/?q=Лекция&sort=-start&page=last')
+        with patch.object(ProgramListView, 'paginate_by', 6):
+            response = self.client.get('/program/?q=Лекция&sort=-start&page=last')
         self.assertEqual(response.context['page_obj'].number, 2)
         self.assertTrue(response.context['is_paginated'])
         self.assertEqual(len(response.context['page_obj']), 2)
@@ -68,7 +72,7 @@ class CBVTests(TestCase):
         self.assertEqual(len(response.context['page_obj']), 3)
 
     def test_ordering_attribute_and_explicit_sort(self):
-        later = TimeSlot.objects.create(event=self.other_event, venue=self.other_venue,
+        later = TimeSlot.objects.create(created_by=self.staff, event=self.other_event, venue=self.other_venue,
                                         start=self.start + timedelta(days=1), end=self.end + timedelta(days=1))
         with patch.object(ProgramListView, 'ordering', ('-start', '-pk')):
             response = self.client.get('/program/')
@@ -97,7 +101,7 @@ class CBVTests(TestCase):
         self.slot.created_by = self.staff
         self.slot.save(update_fields=['created_by'])
         other_staff = get_user_model().objects.create_user('editor', is_staff=True)
-        self.client.force_login(other_staff)
+        self.client.force_login(self.staff)
         payload = self.payload(event=self.event.pk, venue=self.venue.pk, created_by=other_staff.pk)
         response = self.client.post(f'/program/{self.slot.pk}/edit/', payload)
         self.assertEqual(response.status_code, 302)

@@ -12,7 +12,7 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'testserver']
 INSTALLED_APPS = [
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
     'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
-    'core', 'festivals', 'venues', 'events', 'program',
+    'users', 'core', 'festivals', 'venues', 'events', 'program',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware', 'django.contrib.sessions.middleware.SessionMiddleware',
@@ -26,6 +26,7 @@ TEMPLATES = [{
     'APP_DIRS': True, 'OPTIONS': {'context_processors': [
         'django.template.context_processors.request', 'django.contrib.auth.context_processors.auth',
         'django.contrib.messages.context_processors.messages', 'core.context_processors.project_info',
+        'users.context_processors.navigation_context',
     ]},
 }]
 DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3',
@@ -47,3 +48,13 @@ if DEBUG and os.environ.get('FESTIVAL_TOOLBAR', '0') == '1':
     INSTALLED_APPS += ['debug_toolbar']
     MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
     INTERNAL_IPS = ['127.0.0.1']
+
+AUTH_USER_MODEL = 'users.User'
+EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
+DEFAULT_FROM_EMAIL = 'festival@example.test'
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.' + validator}
+    for validator in ('UserAttributeSimilarityValidator', 'MinimumLengthValidator',
+                      'CommonPasswordValidator', 'NumericPasswordValidator')
+]

@@ -7,6 +7,9 @@ from django.utils import timezone
 
 
 class TimeSlotQuerySet(models.QuerySet):
+    def owned_by(self, user):
+        return self.filter(created_by=user) if user.is_authenticated else self.none()
+
     def active(self):
         return self.filter(status='ACTIVE')
 
@@ -43,6 +46,7 @@ class TimeSlot(models.Model):
     class Meta:
         verbose_name = 'Временной интервал'
         verbose_name_plural = 'Программа фестиваля'
+        permissions = [('cancel_timeslot', 'Может отменять интервал программы')]
         ordering = ['start', 'id']
         indexes = [models.Index(fields=['venue', 'start', 'end'], name='program_venue_time')]
         constraints = [models.CheckConstraint(condition=models.Q(end__gt=models.F('start')), name='slot_valid_time'),

@@ -20,6 +20,21 @@ class TimeSlotAdmin(admin.ModelAdmin):
     ordering = ['start', 'id']
     list_per_page = 10
 
+    actions = ['cancel_active']
+
+    def has_cancel_permission(self, request):
+        return request.user.has_perm('program.cancel_timeslot')
+
+    @admin.action(permissions=['cancel'], description='Отменить выбранные активные интервалы')
+    def cancel_active(self, request, queryset):
+        count = queryset.active().update(status=TimeSlot.Status.CANCELLED)
+        self.message_user(request, f'Отменено интервалов: {count}')
+
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.created_by = request.user
+        super().save_model(request, obj, form, change)
+
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('event__festival', 'venue')
 

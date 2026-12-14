@@ -7,3 +7,6 @@ db.sqlite3
 media/
 wheelhouse/
 .local-secret
+
+sent_emails/
+*.sqlite3.bak
